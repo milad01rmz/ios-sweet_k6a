@@ -62,6 +62,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize snapshot build text
+        run: python3 tools/normalize-build-inputs.py tools xnu userland
 
       - name: Preflight exact HFI service patch
         run: |
@@ -249,6 +251,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize snapshot build text
+        run: python3 tools/normalize-build-inputs.py tools xnu userland
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -278,6 +282,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize snapshot build text
+        run: python3 tools/normalize-build-inputs.py tools xnu userland
       - name: Build signed ARM64 iOS backboardd launcher
         run: bash tools/build-sweet-backboard-wrapper.sh "$RUNNER_TEMP/sweet-wrapper"
       - uses: actions/upload-artifact@v4
