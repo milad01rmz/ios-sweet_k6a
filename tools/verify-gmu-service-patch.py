@@ -173,7 +173,12 @@ def main():
     repo = Path(__file__).resolve().parents[1]
     revision = subprocess.check_output(['git', 'rev-parse', '--verify', args.revision + '^{commit}'], cwd=repo, text=True).strip()
     def blob(commit, path):
-        return subprocess.check_output(['git', 'show', commit + ':' + path], cwd=repo)
+        content = subprocess.check_output(['git', 'show', commit + ':' + path], cwd=repo)
+        # The K6A snapshot stores text with CRLF. Preserve the published baseline
+        # bytes and compare snapshot patches and mirrors using Linux newlines.
+        if commit != BASELINE:
+            content = content.replace(b'\r\n', b'\n')
+        return content
 
     if args.patched_tree is not None:
         for target,canonical in TARGETS.items():

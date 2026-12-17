@@ -67,7 +67,7 @@ jobs:
         run: |
           baseline=4a0bc2a0d09383f6134c2eda5b8669029cdce012
           if ! git cat-file -e "$baseline^{commit}" 2>/dev/null; then
-            git fetch --no-tags --depth=1 origin "$baseline"
+            git fetch --no-tags --depth=1 https://github.com/nonrootus/ios-sweet.git "$baseline"
           fi
           python3 tools/verify-gmu-service-patch.py "$RUNNER_TEMP/hfi-preflight"
 
@@ -78,6 +78,7 @@ jobs:
           git -C dxb checkout -q FETCH_HEAD
           # 12.5-14.3 use the top-level patches dir; ours go next to blacktop's
           cp xnu/patches/*.patch xnu/patches/*.sh dxb/patches/
+          python3 tools/normalize-build-inputs.py dxb/patches
           python3 tools/require-sweet-build-patches.py dxb/build.sh
           # libfirehose_kernel is built arm64e-only; the SWEET kernel is plain arm64
           sed -i '' 's/ARCHS="x86_64 arm64e" VALID_ARCHS="x86_64 arm64e"/ARCHS="x86_64 arm64e arm64" VALID_ARCHS="x86_64 arm64e arm64"/' dxb/build.sh
